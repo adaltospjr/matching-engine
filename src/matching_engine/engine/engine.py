@@ -7,11 +7,11 @@ from matching_engine.engine.messages import (
     OrderCancelled,
     OrderExpired,
     OrderRejected,
-    TradeExecuted
+    TradeExecuted,
 )
-
 from matching_engine.order_book.book import OrderBook
 from matching_engine.order_book.order import Order, TimeInForce
+
 
 class MatchingEngine:
 
