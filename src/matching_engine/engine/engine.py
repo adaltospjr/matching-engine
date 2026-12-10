@@ -70,7 +70,7 @@ class MatchingEngine:
                     instrument=command.instrument,
                     sequence=self._next_sequence(command.instrument),
                     order_id=order.order_id,
-                    remaing_quantity=order.remaining_quantity,
+                    remaining_quantity=order.remaining_quantity,
                 )
             )
 

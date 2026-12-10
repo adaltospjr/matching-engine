@@ -33,7 +33,7 @@ class OrderAccepted:
 
 @dataclass(frozen=True)
 class OrderRejected:
-    insrtument: str
+    instrument: str
     sequence: int
     order_id: str
     reason: str
@@ -56,6 +56,6 @@ class OrderExpired:
     instrument: str
     sequence: int
     order_id: str
-    remaing_quantity: int
+    remaining_quantity: int
 
 Event = OrderAccepted | OrderRejected | TradeExecuted | OrderCancelled | OrderExpired
