@@ -28,15 +28,43 @@ Motor de casamento de ordens (*matching engine*) com livro de ofertas (*order bo
 ## Estrutura
 
 ```
-src/matching_engine/order_book/
-├── order.py         # Order, Side, OrderType, TimeInForce e validações
-├── price_level.py   # Fila FIFO de ordens em um mesmo preço
-├── book_side.py     # Um lado do book (bids ou asks), ordenado por preço
-├── book.py          # OrderBook: entrada de ordens e motor de matching
-└── trade.py         # Negócio gerado pelo casamento de duas ordens
+src/matching_engine/
+├── order_book/          # Lib pura: estrutura de dados e algoritmo de matching
+│   ├── order.py         # Order, Side, OrderType, TimeInForce e validações
+│   ├── price_level.py   # Fila FIFO de ordens em um mesmo preço
+│   ├── book_side.py     # Um lado do book (bids ou asks), ordenado por preço
+│   ├── book.py          # OrderBook: entrada de ordens e motor de matching
+│   └── trade.py         # Negócio gerado pelo casamento de duas ordens
+├── engine/              # Serviço que empacota o order book
+│   ├── messages.py      # Comandos (NewOrder, CancelOrder) e eventos de resultado
+│   ├── engine.py        # MatchingEngine: um book e uma sequência por instrumento
+│   ├── ports.py         # Protocolos CommandSource e EventPublisher
+│   ├── in_memory.py     # Fila de comandos e publisher em memória
+│   ├── service.py       # Loop que consome comandos e publica eventos, um por vez
+│   └── codec.py         # Conversão de comandos e eventos de/para JSON
+├── app.py               # Processo isolado: JSON Lines -> fila -> engine -> JSON Lines
+└── __main__.py          # Ponto de entrada: python -m matching_engine
 
-tests/order_book/    # Testes de cada componente e do matching
+tests/                   # Testes do order book, do engine e do processo
 ```
+
+## Rodando o engine isolado
+
+O engine roda como um processo que lê um comando JSON por linha (de um arquivo ou do stdin) e escreve um evento JSON por linha no stdout. Os comandos passam por uma fila em memória, sem Kafka.
+
+```bash
+python -m matching_engine ordens.jsonl   # a partir de um arquivo
+python -m matching_engine < ordens.jsonl # a partir do stdin
+```
+
+Preços em centavos e quantidades em lotes, ambos inteiros. Linhas vazias e linhas iniciadas por `#` são ignoradas. Linhas inválidas são reportadas no stderr e descartadas, e o processo termina com código `1`.
+
+```jsonl
+{"type": "new_order", "instrument": "PETR4", "order_id": "b1", "client_order_id": "c-b1", "side": "buy", "order_type": "limit", "quantity": 100, "price": 3250, "time_in_force": "gtc"}
+{"type": "cancel_order", "instrument": "PETR4", "order_id": "b1"}
+```
+
+Eventos emitidos: `order_accepted`, `order_rejected`, `trade_executed`, `order_cancelled` e `order_expired`, cada um com uma `sequence` que cresce sem lacunas dentro de cada instrumento.
 
 ## Exemplo de uso
 
