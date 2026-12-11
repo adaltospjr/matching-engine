@@ -46,6 +46,7 @@ src/matching_engine/
 └── __main__.py          # Ponto de entrada: python -m matching_engine
 
 tests/                   # Testes do order book, do engine e do processo
+docker-compose.yml       # Kafka local (KRaft) e criação dos tópicos
 ```
 
 ## Rodando o engine isolado
@@ -104,6 +105,25 @@ Testes com cobertura:
 ```bash
 pytest --cov=src --cov-report=term-missing
 ```
+
+## Kafka local
+
+O `docker-compose.yml` sobe um Kafka de nó único em modo KRaft (sem ZooKeeper) e cria os tópicos do engine. Requer Docker com o Compose v2.
+
+```bash
+docker compose up -d     # sobe o broker e cria os tópicos
+docker compose down      # para, mantendo tópicos e mensagens
+docker compose down -v   # para e apaga todos os dados
+```
+
+| Tópico   | Conteúdo                          | Chave de partição |
+|----------|-----------------------------------|-------------------|
+| `orders` | Comandos que chegam ao engine     | `instrument`      |
+| `trades` | Eventos de resultado do matching  | `instrument`      |
+
+- **Do host**, conecte em `localhost:9092`. **De outro container** na mesma rede do compose, use `kafka:19092`.
+- A criação automática de tópicos está desligada: produzir num tópico que não existe dá erro, em vez de criar um tópico novo com a configuração errada.
+- Variáveis opcionais: `KAFKA_HOST_PORT` (porta no host, padrão `9092`) e `KAFKA_TOPIC_PARTITIONS` (partições por tópico, padrão `3`). O número de partições só vale na criação; para mudar depois, rode `docker compose down -v`.
 
 ## Autor
 
