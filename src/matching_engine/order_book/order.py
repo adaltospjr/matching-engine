@@ -56,7 +56,6 @@ class Order:
         return self.remaining_quantity == 0
 
     def fill(self, quantity: int) -> None:
-        """Reduce remaining_quantity after a partial or full match."""
         if quantity <= 0:
             raise ValueError("fill quantity must be greater than zero")
         if quantity > self.remaining_quantity:

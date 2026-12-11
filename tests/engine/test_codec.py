@@ -79,8 +79,6 @@ def test_decode_rejects_malformed_payloads(payload, message):
 
 
 def test_business_rules_are_left_to_the_engine():
-    # O codec valida forma, não regra de negócio: quantidade zero passa aqui
-    # e vira OrderRejected no engine, com sequência e order_id.
     assert decode_command(new_order_payload(quantity=0)).quantity == 0
 
 

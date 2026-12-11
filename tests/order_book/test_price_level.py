@@ -49,7 +49,7 @@ def test_peek_returns_oldest_without_removing():
     level.add(make_order("o2"))
 
     assert level.peek().order_id == "o1"
-    assert len(level) == 2  # still there, peek does not remove
+    assert len(level) == 2
 
 
 def test_remove_cancels_specific_order_and_updates_total():
@@ -96,6 +96,6 @@ def test_time_priority_is_preserved_across_fills():
     level.add(make_order("o1", quantity=50))
     level.add(make_order("o2", quantity=50))
 
-    level.apply_fill("o1", 50)  # o1 fully filled and removed
+    level.apply_fill("o1", 50)
 
-    assert level.peek().order_id == "o2"  # o2 is now the oldest
+    assert level.peek().order_id == "o2"
