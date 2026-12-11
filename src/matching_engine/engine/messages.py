@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from matching_engine.order_book.order import OrderType, Side, TimeInForce
 from matching_engine.order_book.trade import Trade
 
-# Pedidos (o que chega no balcão)
 
 @dataclass(frozen=True)
 class NewOrder:
@@ -23,7 +22,6 @@ class CancelOrder:
 
 Command = NewOrder | CancelOrder
 
-# Avisos (o que a secretária anuncia depois de atender)
 
 @dataclass(frozen=True)
 class OrderAccepted:

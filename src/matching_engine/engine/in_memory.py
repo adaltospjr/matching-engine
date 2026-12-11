@@ -1,11 +1,3 @@
-"""Adaptadores em memória para os ports do Matching Engine.
-
-Substituem o Kafka nesta etapa (Sprint 3): o serviço roda isolado,
-consumindo comandos de uma fila local e publicando eventos em memória.
-Na Sprint 4 serão trocados por adaptadores Kafka que implementam os
-mesmos protocolos de `ports.py`, sem mudança no serviço.
-"""
-
 import asyncio
 from typing import Final
 
@@ -15,19 +7,10 @@ _END_OF_STREAM: Final = object()
 
 
 class QueueClosedError(RuntimeError):
-    """Levantada ao tentar enfileirar um comando numa fila já fechada."""
+    pass
 
 
 class InMemoryCommandQueue:
-    """Fila FIFO de comandos que implementa `CommandSource`.
-
-    Ordem estrita: os comandos saem na mesma ordem em que entraram, o que
-    simula a garantia de uma partição Kafka (seção 8 da especificação).
-
-    `close()` sinaliza fim do fluxo: os comandos já enfileirados continuam
-    sendo entregues e, depois deles, `get()` passa a retornar `None`.
-    """
-
     def __init__(self, maxsize: int = 0) -> None:
         self._queue: asyncio.Queue[object] = asyncio.Queue(maxsize=maxsize)
         self._closed = False
@@ -55,12 +38,10 @@ class InMemoryCommandQueue:
         if item is _END_OF_STREAM:
             self._drained = True
             return None
-        return item  # type: ignore[return-value]
+        return item
 
 
 class InMemoryEventPublisher:
-    """Publisher que implementa `EventPublisher` guardando os eventos em ordem."""
-
     def __init__(self) -> None:
         self._events: list[Event] = []
 

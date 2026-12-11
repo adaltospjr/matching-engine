@@ -1,22 +1,3 @@
-"""Processo do Matching Engine rodando isolado (Sprint 3).
-
-Monta o pipeline completo sem infraestrutura externa:
-
-    linhas JSON (arquivo ou stdin)
-        -> produtor -> InMemoryCommandQueue
-        -> MatchingEngineService -> MatchingEngine
-        -> JsonLinesEventPublisher -> stdout
-
-Produtor e serviço rodam como tarefas concorrentes ligadas por uma fila
-limitada, como acontecerá com o Kafka na Sprint 4: o produtor só avança
-quando há espaço na fila (backpressure), e o serviço processa um comando
-por vez, na ordem de chegada.
-
-Formato de entrada: um comando JSON por linha (ver `engine/codec.py`).
-Linhas vazias e linhas iniciadas por `#` são ignoradas. Linhas inválidas
-são reportadas no stderr e descartadas, sem derrubar o processo.
-"""
-
 import argparse
 import asyncio
 import json
@@ -36,8 +17,6 @@ EXIT_USAGE = 2
 
 
 class JsonLinesEventPublisher:
-    """Publisher que escreve cada evento como uma linha JSON."""
-
     def __init__(self, stream: TextIO) -> None:
         self._stream = stream
 
@@ -52,7 +31,6 @@ async def run(
     err: TextIO,
     queue_size: int = 1024,
 ) -> int:
-    """Processa os comandos de `lines` e devolve o código de saída do processo."""
     queue = InMemoryCommandQueue(maxsize=queue_size)
     service = MatchingEngineService(MatchingEngine(), queue, JsonLinesEventPublisher(out))
     invalid_lines = 0
@@ -70,8 +48,6 @@ async def run(
                 print(f"line {line_number}: invalid command: {error}", file=err)
                 continue
             await queue.put(command)
-        # Fecha só no caminho feliz: se o serviço falhar, o TaskGroup cancela
-        # o produtor, e esperar espaço numa fila cheia travaria o encerramento.
         await queue.close()
 
     async with asyncio.TaskGroup() as group:
