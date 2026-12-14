@@ -63,7 +63,7 @@ def test_apply_fill_routes_to_correct_side():
     order = book.apply_fill("buy1", 60)
 
     assert order.remaining_quantity == 40
-    assert book.best_bid == 3200  # order still resting, partially filled
+    assert book.best_bid == 3200
 
 
 def test_apply_fill_fully_removes_order_from_index():
@@ -73,7 +73,7 @@ def test_apply_fill_fully_removes_order_from_index():
     book.apply_fill("buy1", 100)
 
     with pytest.raises(KeyError):
-        book.cancel_order("buy1")  # already gone, nothing left to cancel
+        book.cancel_order("buy1")
 
 def test_has_order_reports_only_resting_orders():
     book = OrderBook(instrument="PETR4")

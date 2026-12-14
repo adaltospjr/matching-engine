@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "Order matching engine (order book + price-time priority) – core of the Matchbook project"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "aiokafka>=0.12",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -24,6 +26,9 @@ where = ["src"]
 testpaths = ["tests"]
 addopts = "-ra"
 pythonpath = ["src"]
+markers = [
+    "integration: needs a running Kafka broker (docker compose up -d)",
+]
 
 [tool.ruff]
 line-length = 100

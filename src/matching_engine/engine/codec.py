@@ -1,13 +1,3 @@
-"""Conversão entre mensagens do engine e dicionários prontos para JSON.
-
-É a borda de serialização do serviço: hoje é usada pela entrada/saída em
-JSON Lines; na Sprint 4 será reaproveitada pelos adaptadores Kafka.
-
-Preço e quantidade trafegam como inteiros (centavos e lotes), igual ao
-formato interno (seção 7 da especificação). A conversão para decimal fica
-a cargo do Order Gateway, na borda HTTP.
-"""
-
 from collections.abc import Mapping
 from typing import Any
 
@@ -26,7 +16,7 @@ from matching_engine.order_book.order import OrderType, Side, TimeInForce
 
 
 class CommandDecodeError(ValueError):
-    """O payload recebido não representa um comando válido."""
+    pass
 
 
 def decode_command(payload: Mapping[str, Any]) -> Command:
@@ -51,6 +41,29 @@ def decode_command(payload: Mapping[str, Any]) -> Command:
             order_id=_require(payload, "order_id", str),
         )
     raise CommandDecodeError(f"unknown command type: {command_type!r}")
+
+
+def encode_command(command: Command) -> dict[str, Any]:
+    match command:
+        case NewOrder():
+            return {
+                "type": "new_order",
+                "instrument": command.instrument,
+                "order_id": command.order_id,
+                "client_order_id": command.client_order_id,
+                "side": command.side.value,
+                "order_type": command.order_type.value,
+                "quantity": command.quantity,
+                "price": command.price,
+                "time_in_force": command.time_in_force.value,
+            }
+        case CancelOrder():
+            return {
+                "type": "cancel_order",
+                "instrument": command.instrument,
+                "order_id": command.order_id,
+            }
+    raise TypeError(f"unsupported command: {command!r}")
 
 
 def encode_event(event: Event) -> dict[str, Any]:
@@ -104,7 +117,6 @@ def _require(payload: Mapping[str, Any], key: str, expected: type) -> Any:
     if key not in payload:
         raise CommandDecodeError(f"missing field: {key}")
     value = payload[key]
-    # bool é subclasse de int em Python; True não pode virar quantidade 1.
     if not isinstance(value, expected) or isinstance(value, bool):
         raise CommandDecodeError(f"field {key} must be {expected.__name__}")
     return value

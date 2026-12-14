@@ -1,9 +1,3 @@
-"""Testes de ponta a ponta do processo isolado (Sprint 3).
-
-Exercitam o caminho completo: linhas JSON -> fila em memória -> serviço ->
-engine -> order book -> eventos JSON.
-"""
-
 import asyncio
 import io
 import json
@@ -40,8 +34,6 @@ def order(order_id: str, side: str, quantity: int, price: int) -> str:
 
 
 def run_process(*args: str, stdin: str | None = None) -> subprocess.CompletedProcess:
-    # PYTHONPATH explícito: o teste roda o processo real sem depender de o
-    # pacote estar instalado no ambiente.
     env = {**os.environ, "PYTHONPATH": str(SRC)}
     return subprocess.run(
         [sys.executable, "-m", "matching_engine", *args],
@@ -93,7 +85,6 @@ def test_invalid_lines_are_reported_and_skipped_without_stopping_the_stream():
     assert "line 2: invalid command" in err
     assert "line 3: invalid command: missing field" in err
     assert [e["type"] for e in events] == ["order_accepted", "order_accepted", "trade_executed"]
-    # Linha inválida não consome número de sequência.
     assert [e["sequence"] for e in events] == [1, 2, 3]
 
 
