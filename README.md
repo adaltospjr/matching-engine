@@ -41,11 +41,14 @@ src/matching_engine/
 │   ├── ports.py         # Protocolos CommandSource e EventPublisher
 │   ├── in_memory.py     # Fila de comandos e publisher em memória
 │   ├── service.py       # Loop que consome comandos e publica eventos, um por vez
-│   └── codec.py         # Conversão de comandos e eventos de/para JSON
+│   ├── codec.py         # Conversão de comandos e eventos de/para JSON
+│   └── kafka_adapters.py # Fonte de comandos e publisher sobre Kafka
 ├── app.py               # Processo isolado: JSON Lines -> fila -> engine -> JSON Lines
+├── kafka_app.py         # Processo com Kafka: tópico orders -> engine -> tópico trades
 └── __main__.py          # Ponto de entrada: python -m matching_engine
 
 tests/                   # Testes do order book, do engine e do processo
+docker-compose.yml       # Kafka local (KRaft) e criação dos tópicos
 ```
 
 ## Rodando o engine isolado
@@ -103,6 +106,55 @@ Testes com cobertura:
 
 ```bash
 pytest --cov=src --cov-report=term-missing
+```
+
+## Kafka local
+
+O `docker-compose.yml` sobe um Kafka de nó único em modo KRaft (sem ZooKeeper) e cria os tópicos do engine. Requer Docker com o Compose v2.
+
+```bash
+docker compose up -d     # sobe o broker e cria os tópicos
+docker compose down      # para, mantendo tópicos e mensagens
+docker compose down -v   # para e apaga todos os dados
+```
+
+| Tópico   | Conteúdo                          | Chave de partição |
+|----------|-----------------------------------|-------------------|
+| `orders` | Comandos que chegam ao engine     | `instrument`      |
+| `trades` | Eventos de resultado do matching  | `instrument`      |
+
+- **Do host**, conecte em `localhost:9092`. **De outro container** na mesma rede do compose, use `kafka:19092`.
+- A criação automática de tópicos está desligada: produzir num tópico que não existe dá erro, em vez de criar um tópico novo com a configuração errada.
+- Variáveis opcionais: `KAFKA_HOST_PORT` (porta no host, padrão `9092`) e `KAFKA_TOPIC_PARTITIONS` (partições por tópico, padrão `3`). O número de partições só vale na criação; para mudar depois, rode `docker compose down -v`.
+
+## Rodando o engine com Kafka
+
+Com o Kafka local no ar (`docker compose up -d`):
+
+```bash
+python -m matching_engine.kafka_app
+```
+
+O engine consome o tópico `orders` e publica cada evento no tópico `trades`, em JSON e com o `instrument` como chave. Ctrl+C encerra de forma limpa. Se algum dos tópicos não existir, o processo para na partida com código `1`.
+
+| Variável                  | Padrão           |
+|---------------------------|------------------|
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` |
+| `KAFKA_ORDERS_TOPIC`      | `orders`         |
+| `KAFKA_TRADES_TOPIC`      | `trades`         |
+| `LOG_LEVEL`               | `INFO`           |
+
+Mensagens inválidas no `orders` são registradas no log com tópico, partição e offset, e descartadas.
+
+**Limitação atual:** o book vive só em memória. A cada partida, o engine relê o `orders` desde o início para reconstruir o book. Como o matching é determinístico, os eventos republicados são idênticos aos anteriores, com a mesma `sequence`, e os consumidores podem descartar duplicatas pelo par (`instrument`, `sequence`). A Sprint 9 troca esse replay completo por snapshot + replay a partir de um offset.
+
+### Testes de integração
+
+Os testes em `tests/integration/` rodam contra o Kafka local, em tópicos temporários criados e apagados pelo próprio teste. Sem o broker no ar, eles são pulados.
+
+```bash
+docker compose up -d
+pytest -m integration
 ```
 
 ## Autor

@@ -6,7 +6,6 @@ from matching_engine.order_book.order import Order, OrderType, Side, TimeInForce
 
 
 def make_order(**overrides: Any) -> Order:
-    """Build a valid limit order, overriding only what the test cares about."""
     defaults: dict[str, Any] = {
         "order_id": "o1",
         "client_order_id": "c1",
