@@ -4,7 +4,7 @@ Motor de casamento de ordens (matching engine) inspirado no núcleo de uma bolsa
 
 - Especificação completa: [docs/especificacao.md](docs/especificacao.md)
 - Onde o projeto está e o que vem a seguir: [docs/PROGRESSO.md](docs/PROGRESSO.md)
-- Regras do código do engine: @matching-engine/AGENTS.md
+- Regras do código do engine: @docs/regras-engine.md
 
 ## Onde está cada coisa
 
@@ -17,7 +17,7 @@ Motor de casamento de ordens (matching engine) inspirado no núcleo de uma bolsa
 | `tests/` | Testes unitários; `tests/integration/` precisa do Kafka no ar |
 | `docker-compose.yml` | Kafka local (KRaft) e criação dos tópicos |
 | `.github/workflows/ci.yml` | CI: ruff + pytest com cobertura |
-| `docs/` | Especificação e progresso |
+| `docs/` | Especificação, progresso e regras do engine. É o plano geral do projeto, usado também pelos outros repositórios |
 | `.claude/commands/continuar.md` | Roteiro do comando `/continuar` |
 
 ## Arquitetura em uma frase

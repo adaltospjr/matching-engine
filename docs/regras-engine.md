@@ -1,6 +1,6 @@
 # Matching Engine: regras do código
 
-O código do engine fica na raiz do repositório (`src/` e `tests/`), não nesta pasta. Os caminhos abaixo são relativos à raiz.
+Caminhos de código são relativos a `src/matching_engine/`; caminhos que começam com `tests/` são relativos à raiz do repositório.
 
 ## Camadas
 

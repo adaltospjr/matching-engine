@@ -51,6 +51,7 @@ Setup
 
 - [ ] Criar o repositório do Order Gateway (Python + FastAPI)
 - [ ] Ambiente: pytest + ruff + CI básico, no mesmo padrão deste repositório
+- [ ] `AGENTS.md` do gateway apontando para o plano geral, que continua neste repositório: "a especificação e o progresso estão em `../matching-engine/docs/`" (`especificacao.md` e `PROGRESSO.md`)
 
 Contrato REST (seção 4)
 
