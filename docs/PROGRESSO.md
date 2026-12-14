@@ -1,14 +1,14 @@
 # Progresso do projeto
 
-Acompanhamento das sprints da [especificação](especificacao.md), seção 13. Atualize este arquivo ao concluir cada item.
+Acompanhamento das sprints da [especificação](especificacao.md), seção 13. O projeto é um único repositório, com uma branch por sprint. Atualize este arquivo ao concluir cada item.
 
 Legenda: ✅ concluída · 🔄 em andamento · ⏳ não iniciada
 
-## Repositório 1: Matching Engine (este repositório)
+## Matching Engine (`src/matching_engine/`)
 
 ### ✅ Sprint 1 - Setup do repositório
 
-- [x] Repositório próprio do Matching Engine
+- [x] Repositório do projeto, começando pelo Matching Engine
 - [x] Python + pytest + CI básico (ruff + testes com cobertura)
 
 Entregue em `feat/1-setup` (PR #1).
@@ -41,17 +41,17 @@ Entregue em `feat/isolated-engine` (PR #7).
 
 Entregue em `feat/kafka-integration` (PR #9).
 
-## Repositório 2: Order Gateway API
+## Order Gateway API (`src/order_gateway/`)
 
-> A Sprint 5 acontece em um **repositório novo**, separado deste (seção 2 da especificação). Ele começa com o seu próprio setup, CI e docker-compose.
+> A Sprint 5 inteira é desenvolvida na branch `feat/order-gateway`, neste mesmo repositório.
 
-### ⏳ Sprint 5 - Setup + contrato REST
+### 🔄 Sprint 5 - Setup + contrato REST
 
 Setup
 
-- [ ] Criar o repositório do Order Gateway (Python + FastAPI)
-- [ ] Ambiente: pytest + ruff + CI básico, no mesmo padrão deste repositório
-- [ ] `AGENTS.md` do gateway apontando para o plano geral, que continua neste repositório: "a especificação e o progresso estão em `../matching-engine/docs/`" (`especificacao.md` e `PROGRESSO.md`)
+- [x] Pacote `order_gateway` (Python + FastAPI) com `create_app()`, `GET /health` e `python -m order_gateway`
+- [x] Dependências no `pyproject.toml` e CI (ruff + pytest com cobertura) cobrindo o novo pacote
+- [x] `AGENTS.md` atualizado com o gateway
 
 Contrato REST (seção 4)
 

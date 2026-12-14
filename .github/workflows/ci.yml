@@ -25,4 +25,4 @@ jobs:
         run: python -m ruff check src tests
 
       - name: Run tests
-        run: python -m pytest --cov=matching_engine --cov-report=term-missing
+        run: python -m pytest --cov=matching_engine --cov=order_gateway --cov-report=term-missing

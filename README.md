@@ -47,7 +47,11 @@ src/matching_engine/
 ├── kafka_app.py         # Processo com Kafka: tópico orders -> engine -> tópico trades
 └── __main__.py          # Ponto de entrada: python -m matching_engine
 
-tests/                   # Testes do order book, do engine e do processo
+src/order_gateway/       # API REST que recebe as ordens (Sprint 5, em andamento)
+├── app.py               # create_app(): monta o app FastAPI e suas rotas
+└── __main__.py          # Ponto de entrada: python -m order_gateway
+
+tests/                   # Testes do order book, do engine, dos processos e do gateway
 docker-compose.yml       # Kafka local (KRaft) e criação dos tópicos
 ```
 
@@ -156,6 +160,18 @@ Os testes em `tests/integration/` rodam contra o Kafka local, em tópicos tempor
 docker compose up -d
 pytest -m integration
 ```
+
+## Rodando o Order Gateway
+
+```bash
+python -m order_gateway
+```
+
+O servidor sobe em `http://127.0.0.1:8000`. Host e porta mudam com `GATEWAY_HOST` e `GATEWAY_PORT`.
+
+| Método | Rota      | Descrição                            |
+|--------|-----------|--------------------------------------|
+| `GET`  | `/health` | verifica se o serviço está no ar     |
 
 ## Autor
 
