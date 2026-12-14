@@ -43,6 +43,29 @@ def decode_command(payload: Mapping[str, Any]) -> Command:
     raise CommandDecodeError(f"unknown command type: {command_type!r}")
 
 
+def encode_command(command: Command) -> dict[str, Any]:
+    match command:
+        case NewOrder():
+            return {
+                "type": "new_order",
+                "instrument": command.instrument,
+                "order_id": command.order_id,
+                "client_order_id": command.client_order_id,
+                "side": command.side.value,
+                "order_type": command.order_type.value,
+                "quantity": command.quantity,
+                "price": command.price,
+                "time_in_force": command.time_in_force.value,
+            }
+        case CancelOrder():
+            return {
+                "type": "cancel_order",
+                "instrument": command.instrument,
+                "order_id": command.order_id,
+            }
+    raise TypeError(f"unsupported command: {command!r}")
+
+
 def encode_event(event: Event) -> dict[str, Any]:
     match event:
         case OrderAccepted():

@@ -1,6 +1,11 @@
 import pytest
 
-from matching_engine.engine.codec import CommandDecodeError, decode_command, encode_event
+from matching_engine.engine.codec import (
+    CommandDecodeError,
+    decode_command,
+    encode_command,
+    encode_event,
+)
 from matching_engine.engine.messages import (
     CancelOrder,
     NewOrder,
@@ -152,3 +157,37 @@ def test_encode_event(event, expected):
 def test_encode_unknown_event_fails_loudly():
     with pytest.raises(TypeError):
         encode_event(object())
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        NewOrder(
+            instrument="PETR4",
+            order_id="buy1",
+            client_order_id="c-buy1",
+            side=Side.BUY,
+            order_type=OrderType.LIMIT,
+            quantity=100,
+            price=3250,
+            time_in_force=TimeInForce.FOK,
+        ),
+        NewOrder(
+            instrument="PETR4",
+            order_id="sell1",
+            client_order_id="c-sell1",
+            side=Side.SELL,
+            order_type=OrderType.MARKET,
+            quantity=10,
+            time_in_force=TimeInForce.IOC,
+        ),
+        CancelOrder(instrument="PETR4", order_id="buy1"),
+    ],
+)
+def test_encoded_command_decodes_back_to_the_same_command(command):
+    assert decode_command(encode_command(command)) == command
+
+
+def test_encode_unknown_command_fails_loudly():
+    with pytest.raises(TypeError):
+        encode_command(object())
