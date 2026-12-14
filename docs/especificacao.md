@@ -2,7 +2,7 @@
 
 Especificação Técnica v1.0
 
-> Convertido de `matchbook-especificacao-final.pdf`. O conteúdo é o do documento original; só a formatação foi adaptada para Markdown.
+> Convertido de `matchbook-especificacao-final.pdf`. O conteúdo é o do documento original, com uma exceção: a decisão de repositório (seções 2 e 13) foi revista. O projeto é um único repositório, organizado em uma branch por sprint.
 
 ## 1. Visão geral do produto
 
@@ -19,7 +19,7 @@ Fora de escopo da v1 (definido deliberadamente):
 
 ## 2. Arquitetura (componentes)
 
-Decisão de repositório: os 4 serviços abaixo vivem em repositórios GitHub separados (multi-repo), não em monorepo e não em monolito. Cada um tem ciclo de vida, deploy e escala independentes -- por exemplo, o Matching Engine não pode sofrer lentidão por causa de um deploy do Market Data Service. Isso também significa que cada serviço tem seu próprio versionamento, seu próprio CI/CD e seu próprio plano de sprints internamente (ver seção 13).
+Decisão de repositório: os 4 serviços abaixo vivem em um único repositório, cada um no seu próprio pacote (`src/matching_engine/`, `src/order_gateway/` e assim por diante), e o trabalho é dividido em uma branch por sprint (ver seção 13). Os serviços continuam sendo processos separados, que só conversam pelo Kafka: o Matching Engine não pode sofrer lentidão por causa do Market Data Service.
 
 ```
 Cliente (Trader)
@@ -55,7 +55,7 @@ Responsabilidade de cada serviço:
 Nota de nomenclatura, importante pra não confundir nas sprints:
 
 - **"Order Book"** = a estrutura de dados e o algoritmo de casamento descritos nesta seção. É uma lib pura: sem rede, sem Kafka, sem Postgres, sem nada externo.
-- **"Matching Engine"** = o serviço/processo (repositório próprio) que empacota essa lib, consome ordens do Kafka e publica os eventos de resultado. O Order Book vive DENTRO do repositório do Matching Engine, mas é construído e testado antes e separadamente da parte de infraestrutura do serviço.
+- **"Matching Engine"** = o serviço/processo que empacota essa lib, consome ordens do Kafka e publica os eventos de resultado. O Order Book vive DENTRO do pacote do Matching Engine, mas é construído e testado antes e separadamente da parte de infraestrutura do serviço.
 
 Requisito: encontrar o melhor preço em O(log n) (ou melhor) e cancelar uma ordem específica em O(1).
 
@@ -212,15 +212,15 @@ Snapshot periódico do estado do order book (ex: a cada N eventos processados ou
 - Orquestração local: Docker Compose
 - Testes: pytest
 
-## 13. Plano de sprints (contexto multi-repo)
+## 13. Plano de sprints
 
-Como os 4 serviços são repositórios separados, os números abaixo representam a ORDEM CRONOLÓGICA GERAL do projeto (a sequência em que os repositórios vão sendo criados e trabalhados) -- eles não significam "sprint N igual em todo repositório". Cada repositório, quando chegar sua vez, começa do zero com o seu próprio setup (sua própria "sprint 1" interna, seu próprio docker-compose só com o que aquele serviço precisa, seu próprio CI).
+Os 4 serviços vivem no mesmo repositório, e cada sprint é desenvolvida na sua própria branch, que volta para a `develop` por PR ao final da sprint. Os números abaixo são a ordem cronológica do projeto. Cada serviço, quando chegar sua vez, entra como um pacote novo, com seus próprios testes, e compartilha o CI e o docker-compose do repositório.
 
-### Repositório 1: Matching Engine (inclui o Order Book)
+### Matching Engine (inclui o Order Book)
 
 **Sprint 1 - Setup do repositório**
 
-- Repositório próprio do Matching Engine
+- Repositório do projeto, começando pelo Matching Engine
 - Ambiente mínimo: só Python + pytest + CI básico (lint + testes)
 - Nada de Kafka/Postgres ainda -- não é necessário nesta etapa
 
@@ -238,41 +238,41 @@ Como os 4 serviços são repositórios separados, os números abaixo representam
 
 **Sprint 4 - Integração com Kafka de verdade**
 
-- Adiciona Kafka ao docker-compose DESTE repositório
+- Adiciona Kafka ao docker-compose do repositório
 - Consome do tópico "orders", publica no tópico "trades"
 - Primeira vez que o serviço depende de infraestrutura externa
 
-### Repositório 2: Order Gateway API
+### Order Gateway API
 
 **Sprint 5 - Setup + contrato REST**
 
-- Repositório próprio do Order Gateway
+- Pacote próprio do Order Gateway (`src/order_gateway/`)
 - REST, validação de payload, autenticação JWT, idempotência (seção 4)
 - Publicação no Kafka mockada/logada localmente (o Matching Engine real já existe da Sprint 4, mas a integração ponta a ponta só acontece na Sprint 6)
 
 **Sprint 6 - Integração real Gateway -> Matching Engine**
 
 - Order Gateway passa a publicar de fato no tópico "orders"
-- Matching Engine (repo 1) consome e responde no tópico "trades"
-- Fluxo ponta a ponta funcionando entre os dois primeiros repos
+- Matching Engine consome e responde no tópico "trades"
+- Fluxo ponta a ponta funcionando entre os dois primeiros serviços
 
-### Repositório 3: Persistence Service
+### Persistence Service
 
 **Sprint 7 - Setup + consumo de eventos**
 
-- Repositório próprio, consome o tópico "trades"
+- Pacote próprio, consome o tópico "trades"
 - Grava no PostgreSQL (schema de orders/trades)
 - Endpoint de consulta de status/histórico de ordem
 
-### Repositório 4: Market Data Service
+### Market Data Service
 
 **Sprint 8 - Setup + feed em tempo real**
 
-- Repositório próprio, consome o tópico "trades"
+- Pacote próprio, consome o tópico "trades"
 - WebSocket com feed em tempo real (book + trades)
 - Snapshot inicial via REST antes de assinar o WebSocket
 
-### Fechamento (envolve o conjunto dos repositórios)
+### Fechamento (envolve o conjunto dos serviços)
 
 **Sprint 9 - Recovery**
 
@@ -284,7 +284,7 @@ Como os 4 serviços são repositórios separados, os números abaixo representam
 
 - Logs estruturados, métricas em cada serviço
 - Teste de carga ponta a ponta
-- Documentação final de cada repositório (README, diagrama de arquitetura geral apontando para os 4 repositórios)
+- Documentação final (README, diagrama de arquitetura geral com os 4 serviços)
 
 ## 14. Fluxo de trabalho deste projeto
 

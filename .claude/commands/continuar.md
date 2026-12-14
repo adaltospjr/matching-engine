@@ -25,7 +25,7 @@ Em poucas linhas:
 
 Se o usuário indicou um item ou sprint, use-o: $ARGUMENTS
 
-Caso contrário, use o primeiro item não marcado da sprint em andamento. Se ele pertencer a outro repositório (por exemplo, a Sprint 5 é do Order Gateway), avise e pergunte como o usuário quer seguir.
+Caso contrário, use o primeiro item não marcado da sprint em andamento. Todos os serviços vivem neste repositório, com uma branch por sprint: se a sprint ainda não tem branch, proponha uma.
 
 Escreva a especificação técnica do item:
 
